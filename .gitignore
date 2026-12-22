@@ -13,13 +13,16 @@ __pycache__/
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# Data & Models (keep .gitkeep)
+# Data & Models (keep deployment artifacts)
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+!data/processed/orders_features.csv
+!data/processed/region_segments.csv
 models/*.joblib
 !models/.gitkeep
+!models/cancellation_model.joblib
 
 # Environment variables & OS files
 .env

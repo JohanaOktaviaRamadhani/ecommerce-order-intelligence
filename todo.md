@@ -110,12 +110,12 @@ ecommerce-order-intelligence/
 
 ### Hari 7 — Deployment, Dokumentasi & Polish Portofolio (5 Jam)
 **Target:** Live URL aktif, README rapi, siap dicantumkan di CV & LinkedIn.
-- [ ] **(Jam 1–2)** Deploy aplikasi (Streamlit Community Cloud / Docker + Cloud Run), lalu lakukan **Smoke Test** dari *incognito* / HP untuk memastikan semua tab & grafik aman.
-- [ ] **(Jam 3–4)** Tulis `README.md` bergaya *case study*:
-  - [ ] Masalah bisnis & deskripsi dataset (20.848 transaksi Des 2023 – Nov 2025).
-  - [ ] Diagram arsitektur alur sistem (Python/Pandas → ML + SHAP → Dashboard).
-  - [ ] Temuan kualitas data (penanganan 2 bulan tanggal kosong & pencegahan *data leakage* `total_pembayaran`).
-  - [ ] Ringkasan hasil evaluasi model (*time-based split*) & dampak simulasi ROI.
+- [x] **(Jam 1–2)** Deploy aplikasi ke Streamlit Community Cloud ([https://ecommerce-order-intelligence-marketing.streamlit.app/](https://ecommerce-order-intelligence-marketing.streamlit.app/)), lalu lakukan **Smoke Test** dari *incognito* / HP untuk memastikan semua tab & grafik aman.
+- [x] **(Jam 3–4)** Tulis `README.md` bergaya *case study*:
+  - [x] Masalah bisnis & deskripsi dataset (20.848 transaksi Des 2023 – Nov 2025).
+  - [x] Diagram arsitektur alur sistem (Python/Pandas → ML + SHAP → Dashboard).
+  - [x] Temuan kualitas data (penanganan 2 bulan tanggal kosong & pencegahan *data leakage* `total_pembayaran` + 5 fitur *post-outcome*).
+  - [x] Ringkasan hasil evaluasi model (*time-based split*) & dampak simulasi ROI.
   - [ ] Tangkapan layar (*screenshot*) dashboard di folder `assets/`.
-  - [ ] Keterbatasan proyek & rencana pengembangan (misal perluasan ke RFM & CLV jika nanti tersedia `customer_id`).
-- [ ] **(Jam 5)** Cek `.gitignore`, bersihkan output notebook yang berantakan, lalu tulis 2–3 *bullet points* ringkas untuk CV dan draf postingan LinkedIn.
+  - [x] Keterbatasan proyek & rencana pengembangan (misal perluasan ke RFM & CLV jika nanti tersedia `customer_id`).
+- [x] **(Jam 5)** Cek `.gitignore` (izinkan 3 artifact deployment, tetap abaikan `data/raw/`), pin `requirements.txt`, lalu siapkan *bullet points* ringkas untuk CV dan LinkedIn.
