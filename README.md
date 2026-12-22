@@ -2,7 +2,7 @@
 
 Sistem analitik dan *machine learning* *end-to-end* untuk memahami pola pembatalan pesanan, memetakan profil risiko wilayah pengiriman, memprediksi risiko pembatalan secara *explainable* (**SHAP**), dan mensimulasikan dampak **Net ROI** dari intervensi bisnis (subsidi ongkir terarah & konfirmasi CS prioritas).
 
-> **Status Proyek:** Tahap 4/7 selesai (*Data Audit, Feature Engineering, EDA, Regional Segmentation & Cancellation ML + SHAP*).  
+> **Status Proyek:** Tahap 5/7 selesai (*Data Audit, Feature Engineering, EDA, Regional Segmentation, ML + SHAP & Business Rules/Testing*).  
 > **Tech Stack:** Python 3.10 · Pandas · NumPy · Scikit-learn · LightGBM · XGBoost · SHAP · Plotly · Streamlit · Pytest
 
 ---
@@ -100,6 +100,14 @@ Pemodelan dilakukan di `notebooks/03_cancellation_modeling_shap.ipynb` pada **20
 
 ---
 
+## Business Rules, Inference Pipeline & Automated Testing
+
+- **`src/business_rules.py`:** Mengimplementasikan sistem **3-Tier Risiko** (`Tinggi >= 0,60`, `Sedang 0,45–0,59`, `Rendah < 0,45`) yang memetakan skor probabilitas dan `segmen_wilayah` ke aksi operasional spesifik, serta fungsi `simulate_subsidy_roi(...)` untuk menghitung proyeksi *revenue saved* dan *net ROI*.
+- **`src/predict_pipeline.py`:** Menyediakan `predict_single_order(...)` yang membaca artifact model dan segmen wilayah dengan `@lru_cache`, menyusun 18 fitur bebas *leakage*, dan mengembalikan probabilitas batal, *top 3* alasan SHAP, serta rekomendasi aksi.
+- **`tests/test_pipeline.py`:** 4 skenario *sanity & edge-case testing* (`pytest -v` → **4 passed**).
+
+---
+
 ## Struktur Repositori
 
 ```text
@@ -157,6 +165,6 @@ Output yang dihasilkan: `data/processed/orders_features.csv` (**20.848 baris × 
 | **Hari 2** | EDA Mendalam & Business Insights | `01_eda_business_insights.ipynb` (6 insight utama, GMV & *revenue lost*) | Selesai |
 | **Hari 3** | Segmentasi Wilayah Pengiriman (K-Means) | `02_regional_segmentation.ipynb`, `region_segments.csv`, `region_scaler_kmeans.joblib` | Selesai |
 | **Hari 4** | Pemodelan Prediksi Pembatalan + SHAP | `03_cancellation_modeling_shap.ipynb`, `cancellation_model.joblib` | Selesai |
-| **Hari 5** | Business Rules, ROI Simulator & Testing | `src/business_rules.py`, `src/predict_pipeline.py`, `tests/test_pipeline.py` | Berikutnya |
-| **Hari 6** | Dashboard Interaktif Streamlit (4 Tab) | `app/dashboard.py` | Terjadwal |
+| **Hari 5** | Business Rules, ROI Simulator & Testing | `src/business_rules.py`, `src/predict_pipeline.py`, `tests/test_pipeline.py` (4/4 passed) | Selesai |
+| **Hari 6** | Dashboard Interaktif Streamlit (4 Tab) | `app/dashboard.py` | Berikutnya |
 | **Hari 7** | Deployment & Finalisasi Studi Kasus | Live URL, tangkapan layar dashboard, dokumentasi akhir | Terjadwal |

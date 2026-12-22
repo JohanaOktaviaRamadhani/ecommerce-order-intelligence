@@ -89,13 +89,13 @@ ecommerce-order-intelligence/
 
 ### Hari 5 — Business Rules, Refactoring & Testing (5 Jam)
 **Target:** Logika bisnis & pipeline prediksi bersih, modular, dan lolos pengujian.
-- [ ] **(Jam 1–2)** Buat `src/business_rules.py` yang memetakan `cancel_probability` + `region_segment` → rekomendasi aksi bisnis (misal: *Konfirmasi CS Prioritas*, *Beri Subsidi Terbatas*, *Wajib Non-COD*, *Proses Normal*).
-- [ ] **(Jam 3)** Tambahkan fungsi **Subsidy & Promo ROI Simulator** di `src/business_rules.py` (input: budget, ambang risiko, asumsi tingkat penyelamatan; output: *revenue saved* & *net ROI*).
-- [ ] **(Jam 4)** Buat `src/predict_pipeline.py` untuk memproses 1 input pesanan baru dan mengembalikan probabilitas batal, *top 3* alasan SHAP, dan rekomendasi aksi.
-- [ ] **(Jam 5)** Buat `tests/test_pipeline.py` dan jalankan *sanity & edge-case testing*:
-  - [ ] Output probabilitas selalu berada di rentang `0.0 – 1.0` dan bebas `NaN`.
-  - [ ] Uji kasus ekstrem (pesanan ringan bersubsidi penuh vs pesanan berat tanpa subsidi di wilayah risiko tinggi).
-  - [ ] Uji input bermasalah (nama kota/metode bayar baru yang belum ada di data *train*, nilai `0`/kosong).
+- [x] **(Jam 1–2)** Buat `src/business_rules.py` yang memetakan `cancel_probability` + `region_segment` → rekomendasi aksi bisnis (misal: *Konfirmasi CS Prioritas*, *Beri Subsidi Terbatas*, *Wajib Non-COD*, *Proses Normal*).
+- [x] **(Jam 3)** Tambahkan fungsi **Subsidy & Promo ROI Simulator** di `src/business_rules.py` (input: budget, ambang risiko, asumsi tingkat penyelamatan; output: *revenue saved* & *net ROI*).
+- [x] **(Jam 4)** Buat `src/predict_pipeline.py` untuk memproses 1 input pesanan baru dan mengembalikan probabilitas batal, *top 3* alasan SHAP, dan rekomendasi aksi.
+- [x] **(Jam 5)** Buat `tests/test_pipeline.py` dan jalankan *sanity & edge-case testing*:
+  - [x] Output probabilitas selalu berada di rentang `0.0 – 1.0` dan bebas `NaN`.
+  - [x] Uji kasus ekstrem (pesanan ringan bersubsidi penuh vs pesanan berat tanpa subsidi di wilayah risiko tinggi).
+  - [x] Uji input bermasalah (nama kota/metode bayar baru yang belum ada di data *train*, nilai `0`/kosong).
 
 ---
 
