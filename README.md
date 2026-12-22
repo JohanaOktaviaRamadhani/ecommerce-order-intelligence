@@ -2,7 +2,7 @@
 
 Sistem analitik dan *machine learning* *end-to-end* untuk memahami pola pembatalan pesanan, memetakan profil risiko wilayah pengiriman, memprediksi risiko pembatalan secara *explainable* (**SHAP**), dan mensimulasikan dampak **Net ROI** dari intervensi bisnis (subsidi ongkir terarah & konfirmasi CS prioritas).
 
-> **Status Proyek:** Tahap 1/7 selesai (*Data Audit & Feature Engineering Pipeline*).  
+> **Status Proyek:** Tahap 2/7 selesai (*Data Audit, Feature Engineering Pipeline & EDA Business Insights*).  
 > **Tech Stack:** Python 3.10 · Pandas · NumPy · Scikit-learn · LightGBM · XGBoost · SHAP · Plotly · Streamlit · Pytest
 
 ---
@@ -39,7 +39,7 @@ flowchart LR
 
 | Atribut | Detail Terverifikasi |
 |---|---|
-| **Sumber Data** | `data/raw/all_months_clean.csv` (`sep=';'`, `encoding='utf-8-sig'`) |
+| **Sumber Data** | Kaggle [`bakitacos/indonesia-e-commerce-sales-and-shipping-20232025`](https://www.kaggle.com/datasets/bakitacos/indonesia-e-commerce-sales-and-shipping-20232025) (`data/raw/all_months_clean.csv`, `sep=';'`, `encoding='utf-8-sig'`) |
 | **Dimensi Awal** | **20.848 baris × 19 kolom** |
 | **Periode Transaksi** | **24 bulan** (`2023-12` s.d. `2025-11`) |
 | **Integritas Data** | **0** baris duplikat · **0** duplikat `id_pesanan` · **0** nilai negatif pada kolom numerik |
@@ -51,6 +51,16 @@ flowchart LR
   - `train` (`2023-12` s.d. `2025-07`): **16.439** pesanan final (`is_batal` = **14,68%**)
   - `test` (`2025-08` s.d. `2025-11`): **4.159** pesanan final (`is_batal` = **10,00%**)
 - **Strict Leakage Guard:** Kolom `total_pembayaran`, `alasan_pembatalan`, `total_retur_item`, `status_pesanan`, `id_pesanan`, dan `file_sumber` dipertahankan untuk keperluan EDA dan audit omzet, namun **dilarang keras** masuk ke matriks fitur `X` saat pelatihan model.
+
+---
+
+## Temuan Bisnis Utama (Hasil EDA)
+
+- **GMV & Dampak Finansial:** Total omzet kotor pesanan `Selesai` selama 24 bulan (**`gmv_selesai`**) mencapai **Rp1.045.550.734**, sementara 2.830 pesanan `Batal` setara estimasi konservatif **Revenue Lost Rp74.706.340** (berbasis median nilai pesanan `Selesai > 0` Rp26.398; atau **Rp167.113.328** berbasis rata-rata). Total `subsidi_ongkir` yang keluar untuk pesanan `Selesai` mencapai **Rp221.036.638**.
+- **Tren & Pergeseran Pola (*Concept Drift*):** Rasio pembatalan turun dari **14,68%** pada periode `train` (`2023-12` s.d. `2025-07`) menjadi **10,00%** pada periode `test` (`2025-08` s.d. `2025-11`).
+- **Hari Promo & Pola Waktu:** Top 7 tanggal tersibuk adalah tanggal kembar (`10.10`, `7.7`, `6.6`, `9.9`, `8.8`, `2.2`, `11.11`), namun rasio batalnya lebih rendah (**12,33%**) dibanding hari biasa (**13,93%**). **Senin** paling aman (**12,83%**), sedangkan **Jumat** (**14,72%**) dan **Minggu** (**14,55%**) paling rawan batal.
+- **Alasan Batal & Metode Bayar:** **43,11%** pembatalan dipicu pembeli (*berubah pikiran* **23,39%** & *ubah pesanan* **19,72%**). **Saldo ShopeePay** paling aman (**8,79%** batal) dan **COD** stabil (**13,58%**), sedangkan **Online Payment (18,73%)**, **SPayLater (15,01%)**, **Indomaret/i.Saku (48,84%)**, dan **Alfamart (47,22%)** jauh lebih rentan batal.
+- **Ongkir, Berat & Wilayah Risiko:** Pesanan `Batal` memiliki median `estimasi_ongkir` **60% lebih mahal** (**Rp16.000** vs **Rp10.000**) dan bobot lebih berat (**600 gr** vs **500 gr**). Wilayah luar Jawa mencatat rasio batal jauh lebih tinggi (**Sumatera Utara 20,13%**, **Riau 18,83%**; level kota `>= 30` pesanan: **Kota Balikpapan 31,58%**, **Kab. Badung 28,57%**, **Kota Pontianak 28,57%**).
 
 ---
 
@@ -108,8 +118,8 @@ Output yang dihasilkan: `data/processed/orders_features.csv` (**20.848 baris × 
 | Hari | Fokus | Output Utama | Status |
 |---|---|---|---|
 | **Hari 1** | Setup, Data Audit & Feature Engineering | `01_eda_business_insights.ipynb`, `src/build_features.py`, `orders_features.csv` | Selesai |
-| **Hari 2** | EDA Mendalam & Business Insights | Minimal 5 insight bisnis berbasis angka & analisis *revenue lost* | Berikutnya |
-| **Hari 3** | Segmentasi Wilayah Pengiriman (K-Means) | `02_regional_segmentation.ipynb`, `region_segments.csv` | Terjadwal |
+| **Hari 2** | EDA Mendalam & Business Insights | `01_eda_business_insights.ipynb` (6 insight utama, GMV & *revenue lost*) | Selesai |
+| **Hari 3** | Segmentasi Wilayah Pengiriman (K-Means) | `02_regional_segmentation.ipynb`, `region_segments.csv` | Berikutnya |
 | **Hari 4** | Pemodelan Prediksi Pembatalan + SHAP | `03_cancellation_modeling_shap.ipynb`, `cancellation_model.joblib` | Terjadwal |
 | **Hari 5** | Business Rules, ROI Simulator & Testing | `src/business_rules.py`, `src/predict_pipeline.py`, `tests/test_pipeline.py` | Terjadwal |
 | **Hari 6** | Dashboard Interaktif Streamlit (4 Tab) | `app/dashboard.py` | Terjadwal |

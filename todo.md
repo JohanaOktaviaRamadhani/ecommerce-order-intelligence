@@ -1,7 +1,7 @@
 # 📋 TODO & Monitoring Proyek: E-Commerce Order Intelligence & Profit Protection System
 
 **Target Waktu:** 7 Hari × 5 Jam = 35 Jam  
-**Dataset:** Indonesian E-Commerce Sales & Shipping, Des 2023 – Nov 2025 (**20.848 baris × 19 kolom**)    
+**Dataset:** Indonesian E-Commerce Sales & Shipping (`bakitacos/indonesia-e-commerce-sales-and-shipping-20232025`), Des 2023 – Nov 2025 (**20.848 baris × 19 kolom**)    
 **Tujuan Akhir:** Portofolio Data Science *end-to-end* murni Python (**Pandas Feature Engineering → EDA → Clustering → ML + SHAP → Business Rules & ROI Simulator → Dashboard Streamlit → Testing & Deployment**).
 
 ---
@@ -59,11 +59,11 @@ ecommerce-order-intelligence/
 
 ### Hari 2 — EDA & Business Insights (5 Jam)
 **Target:** `notebooks/01_eda_business_insights.ipynb` selesai dengan minimal 5 insight bisnis berbasis angka.
-- [ ] **(Jam 1)** Analisis tren bulanan 24 bulan (Des 2023 – Nov 2025): jumlah pesanan, GMV/omzet (`Selesai`), dan rasio pembatalan.
-- [ ] **(Jam 2)** Identifikasi pola musiman (misal 11.11, 12.12, Ramadan/Lebaran, atau akhir bulan) dari 22 bulan bertanggal lengkap.
-- [ ] **(Jam 3)** Bedah `alasan_pembatalan` serta hubungannya dengan metode bayar (`metode_pembayaran`: COD vs non-COD), ongkir, subsidi, dan berat paket.
-- [ ] **(Jam 4)** Hitung total potensi **Revenue Lost** akibat pembatalan, total **biaya subsidi ongkir**, dan cek singkat 62 anomali pesanan `Selesai` dengan `total_pembayaran == 0`.
-- [ ] **(Jam 5)** Analisis performa per kota/provinsi tujuan (volume tinggi vs angka batal tinggi) dan rangkum 5 insight utama.
+- [x] **(Jam 1)** Analisis tren bulanan 24 bulan (Des 2023 – Nov 2025): jumlah pesanan, GMV/omzet (`Selesai`), dan rasio pembatalan.
+- [x] **(Jam 2)** Identifikasi pola musiman (misal 11.11, 12.12, Ramadan/Lebaran, atau akhir bulan) dari 22 bulan bertanggal lengkap.
+- [x] **(Jam 3)** Bedah `alasan_pembatalan` serta hubungannya dengan metode bayar (`metode_pembayaran`: COD vs non-COD), ongkir, subsidi, dan berat paket.
+- [x] **(Jam 4)** Hitung total potensi **Revenue Lost** akibat pembatalan, total **biaya subsidi ongkir**, dan cek singkat 62 anomali pesanan `Selesai` dengan `total_pembayaran == 0`.
+- [x] **(Jam 5)** Analisis performa per kota/provinsi tujuan (volume tinggi vs angka batal tinggi) dan rangkum 5 insight utama.
 
 ---
 
