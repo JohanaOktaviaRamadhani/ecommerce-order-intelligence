@@ -101,10 +101,10 @@ ecommerce-order-intelligence/
 
 ### Hari 6 — Dashboard Interaktif Streamlit (5 Jam)
 **Target:** `app/dashboard.py` berjalan mulus di lokal dengan 4 halaman lengkap.
-- [ ] **(Jam 1–2)** **Tab 1 — Executive Overview:** KPI utama (total pesanan, rasio batal, *revenue lost*, total subsidi), tren 24 bulan, distribusi segmen wilayah, dan SHAP global.
-- [ ] **(Jam 3)** **Tab 2 — Order Risk Checker:** Form input 1 pesanan baru → probabilitas batal, *bar chart* alasan SHAP, dan rekomendasi aksi.
-- [ ] **(Jam 4)** **Tab 3 — Subsidy & ROI Simulator:** *Slider* budget promo, *threshold* risiko, & asumsi konversi → tampilkan proyeksi penghematan dan *net ROI*.
-- [ ] **(Jam 5)** **Tab 4 — Model Lab (Test Modeling):** Tabel perbandingan metrik (*baseline* vs model terbaik), kurva ROC/PR, dan *confusion matrix* dinamis dengan *slider threshold*.
+- [x] **(Jam 1–2)** **Tab 1 — Executive Overview:** KPI utama (total pesanan, rasio batal, *revenue lost*, total subsidi), tren 24 bulan, distribusi segmen wilayah, dan SHAP global.
+- [x] **(Jam 3)** **Tab 2 — Order Risk Checker:** Form input 1 pesanan baru → probabilitas batal, *bar chart* alasan SHAP, dan rekomendasi aksi.
+- [x] **(Jam 4)** **Tab 3 — Subsidy & ROI Simulator:** *Slider* budget promo, *threshold* risiko, & asumsi konversi → tampilkan proyeksi penghematan dan *net ROI*.
+- [x] **(Jam 5)** **Tab 4 — Model Lab (Test Modeling):** Tabel perbandingan metrik (*baseline* vs model terbaik), kurva ROC/PR, dan *confusion matrix* dinamis dengan *slider threshold*.
 
 ---
 

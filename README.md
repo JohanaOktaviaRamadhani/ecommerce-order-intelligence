@@ -2,7 +2,7 @@
 
 Sistem analitik dan *machine learning* *end-to-end* untuk memahami pola pembatalan pesanan, memetakan profil risiko wilayah pengiriman, memprediksi risiko pembatalan secara *explainable* (**SHAP**), dan mensimulasikan dampak **Net ROI** dari intervensi bisnis (subsidi ongkir terarah & konfirmasi CS prioritas).
 
-> **Status Proyek:** Tahap 5/7 selesai (*Data Audit, Feature Engineering, EDA, Regional Segmentation, ML + SHAP & Business Rules/Testing*).  
+> **Status Proyek:** Tahap 6/7 selesai (*Data Audit, Feature Engineering, EDA, Regional Segmentation, ML + SHAP, Business Rules & Streamlit Dashboard*).  
 > **Tech Stack:** Python 3.10 · Pandas · NumPy · Scikit-learn · LightGBM · XGBoost · SHAP · Plotly · Streamlit · Pytest
 
 ---
@@ -155,6 +155,12 @@ python src/build_features.py
 ```
 Output yang dihasilkan: `data/processed/orders_features.csv` (**20.848 baris × 35 kolom**).
 
+### 3. Jalankan Dashboard Interaktif Streamlit
+```powershell
+streamlit run app/dashboard.py
+```
+Dashboard menyediakan 4 tab ramah non-teknis: **Ringkasan Eksekutif**, **Cek Risiko Pesanan** (validasi input real-time, 3 preset kasus, Gauge Chart & Top 5 alasan SHAP), **Simulasi Budget & ROI** (kurva sensitivitas threshold), dan **Uji Akurasi Sistem** (slider threshold dinamis & matriks ketepatan).
+
 ---
 
 ## Roadmap Pengerjaan
@@ -166,5 +172,5 @@ Output yang dihasilkan: `data/processed/orders_features.csv` (**20.848 baris × 
 | **Hari 3** | Segmentasi Wilayah Pengiriman (K-Means) | `02_regional_segmentation.ipynb`, `region_segments.csv`, `region_scaler_kmeans.joblib` | Selesai |
 | **Hari 4** | Pemodelan Prediksi Pembatalan + SHAP | `03_cancellation_modeling_shap.ipynb`, `cancellation_model.joblib` | Selesai |
 | **Hari 5** | Business Rules, ROI Simulator & Testing | `src/business_rules.py`, `src/predict_pipeline.py`, `tests/test_pipeline.py` (4/4 passed) | Selesai |
-| **Hari 6** | Dashboard Interaktif Streamlit (4 Tab) | `app/dashboard.py` | Berikutnya |
-| **Hari 7** | Deployment & Finalisasi Studi Kasus | Live URL, tangkapan layar dashboard, dokumentasi akhir | Terjadwal |
+| **Hari 6** | Dashboard Interaktif Streamlit (4 Tab) | `app/dashboard.py` (4 tab interaktif, preset kasus, ROI simulator & gauge risiko) | Selesai |
+| **Hari 7** | Deployment & Finalisasi Studi Kasus | Live URL, tangkapan layar dashboard, dokumentasi akhir | Berikutnya |
