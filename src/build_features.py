@@ -47,22 +47,32 @@ MONTH_NAME_TO_NUM = {
     "december": 12,
 }
 
-# PERHATIAN (DATA LEAKAGE):
-# Kolom berikut tetap disimpan di dataset hasil untuk kebutuhan EDA/omzet/audit,
+# PERHATIAN (DATA LEAKAGE & NON-FITUR):
+# Kolom berikut tetap disimpan di dataset hasil untuk kebutuhan EDA/omzet/audit/split,
 # tetapi DILARANG keras dimasukkan ke fitur X saat modeling prediksi pembatalan:
-# - total_pembayaran (bernilai 0 pada pesanan batal, baru final setelah transaksi)
-# - alasan_pembatalan (hanya terisi setelah pesanan dibatalkan)
-# - total_retur_item (hanya muncul setelah pesanan selesai/diterima)
-# - status_pesanan (sumber langsung variabel target is_batal)
-# - id_pesanan (identifier unik, bukan sinyal prediktif)
-# - file_sumber (metadata nama file sumber, bukan fitur saat inferensi)
+# - total_pembayaran, alasan_pembatalan, total_retur_item (leakage pasca-transaksi/batal)
+# - ongkir_dibayar, subsidi_ongkir, rasio_subsidi_ongkir, selisih_ongkir, is_gratis_ongkir
+#   (post-outcome leakage: pada data ekspor, ongkir_dibayar & subsidi_ongkir = 0 untuk 100% pesanan Batal)
+# - id_pesanan, status_pesanan, is_status_final, is_batal (ID & target)
+# - file_sumber, waktu_pesanan_dibuat, tahun_bulan_pesanan, tahun_pesanan, split_data (metadata waktu/split)
 LEAKAGE_AND_ID_COLUMNS = [
+    "id_pesanan",
+    "status_pesanan",
+    "is_status_final",
+    "is_batal",
+    "file_sumber",
+    "waktu_pesanan_dibuat",
+    "tahun_bulan_pesanan",
+    "tahun_pesanan",
+    "split_data",
     "total_pembayaran",
     "alasan_pembatalan",
     "total_retur_item",
-    "status_pesanan",
-    "id_pesanan",
-    "file_sumber",
+    "ongkir_dibayar",
+    "subsidi_ongkir",
+    "rasio_subsidi_ongkir",
+    "selisih_ongkir",
+    "is_gratis_ongkir",
 ]
 
 
