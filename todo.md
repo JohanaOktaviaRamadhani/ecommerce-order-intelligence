@@ -79,11 +79,11 @@ ecommerce-order-intelligence/
 
 ### Hari 4 — Modul 2: Prediksi Pembatalan Pesanan + SHAP (5 Jam)
 **Target:** `notebooks/03_cancellation_modeling_shap.ipynb` selesai dan model terbaik tersimpan di `models/`.
-- [ ] **(Jam 1)** Filter hanya **20.598 baris** status final (`is_status_final == 1`) dan gunakan `split_data` (*time-based split*). **Wajib buang kolom *data leakage* dari `X`**: `total_pembayaran`, `alasan_pembatalan`, `total_retur_item`, `status_pesanan`, `id_pesanan`, dan `file_sumber`.
-- [ ] **(Jam 2)** Latih model *baseline* (*Logistic Regression*) sebagai pembanding.
-- [ ] **(Jam 3)** Latih *Random Forest* dan *LightGBM / XGBoost* dengan penanganan *imbalanced data* (`class_weight` / `scale_pos_weight`).
-- [ ] **(Jam 4)** Bandingkan performa dengan **PR-AUC, ROC-AUC, Recall, dan Precision**, lalu lakukan *threshold tuning*.
-- [ ] **(Jam 5)** Buat analisis **SHAP** (global *summary plot* & lokal 1 pesanan), lalu simpan model terbaik ke `models/cancellation_model.joblib`.
+- [x] **(Jam 1)** Filter hanya **20.598 baris** status final (`is_status_final == 1`) dan gunakan `split_data` (*time-based split*). **Wajib buang kolom *data leakage* dari `X`**: `total_pembayaran`, `alasan_pembatalan`, `total_retur_item`, `status_pesanan`, `id_pesanan`, `file_sumber`, `tahun_pesanan`, serta 5 fitur *post-outcome* ongkir/subsidi (tersisa **18 fitur**).
+- [x] **(Jam 2)** Latih model pembanding (*Random Forest*, *Extra Trees*) dengan `class_weight='balanced'`.
+- [x] **(Jam 3)** Latih *HistGradientBoosting*, *LightGBM*, dan *XGBoost* dengan penanganan *imbalanced data* (`class_weight` / `scale_pos_weight`).
+- [x] **(Jam 4)** Bandingkan performa dengan **PR-AUC, ROC-AUC, Recall, dan Precision**, lalu lakukan *threshold tuning*.
+- [x] **(Jam 5)** Buat analisis **SHAP** (global *summary plot* & lokal 1 pesanan), lalu simpan model terbaik ke `models/cancellation_model.joblib`.
 
 ---
 

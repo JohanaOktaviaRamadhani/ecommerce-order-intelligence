@@ -2,7 +2,7 @@
 
 Sistem analitik dan *machine learning* *end-to-end* untuk memahami pola pembatalan pesanan, memetakan profil risiko wilayah pengiriman, memprediksi risiko pembatalan secara *explainable* (**SHAP**), dan mensimulasikan dampak **Net ROI** dari intervensi bisnis (subsidi ongkir terarah & konfirmasi CS prioritas).
 
-> **Status Proyek:** Tahap 3/7 selesai (*Data Audit, Feature Engineering, EDA & Regional Segmentation*).  
+> **Status Proyek:** Tahap 4/7 selesai (*Data Audit, Feature Engineering, EDA, Regional Segmentation & Cancellation ML + SHAP*).  
 > **Tech Stack:** Python 3.10 · Pandas · NumPy · Scikit-learn · LightGBM · XGBoost · SHAP · Plotly · Streamlit · Pytest
 
 ---
@@ -80,6 +80,26 @@ Output tersimpan di `data/processed/region_segments.csv` (**424 baris × 12 kolo
 
 ---
 
+## Prediksi Pembatalan Pesanan & Interpretasi SHAP (`Random Forest`)
+
+Pemodelan dilakukan di `notebooks/03_cancellation_modeling_shap.ipynb` pada **20.598 pesanan final** menggunakan **18 fitur bebas *leakage*** (**13 numerik + 5 kategorikal**) setelah membuang kolom pasca-transaksi, 5 fitur *post-outcome* ongkir/subsidi (yang bernilai `0` pada 100% pesanan `Batal`), serta `tahun_pesanan`.
+
+### Perbandingan 5 Algoritma (Time-Based Test Set: `2025-08` s.d. `2025-11`, `n = 4.159`)
+
+| Model | CV PR-AUC (Train) | Test PR-AUC | Gap CV–Test PR-AUC | Test ROC-AUC | Test Acc (th=0.50) | Test F1 Macro |
+|---|---:|---:|---:|---:|---:|---:|
+| **Random Forest** | 0,5406 ± 0,0220 | **0,4183** | **0,1223** | 0,7255 | 83,55% | **0,6260** |
+| **Extra Trees** | 0,5454 ± 0,0161 | 0,4178 | 0,1276 | **0,7278** | 77,40% | 0,5917 |
+| **XGBoost** | **0,5654 ± 0,0169** | 0,4052 | 0,1602 | 0,7115 | **84,83%** | 0,6212 |
+| **HistGradientBoosting** | 0,5537 ± 0,0205 | 0,3949 | 0,1588 | 0,6835 | 82,52% | 0,6079 |
+| **LightGBM** | 0,5464 ± 0,0156 | 0,3891 | 0,1573 | 0,6868 | 84,35% | 0,6191 |
+
+- **Model Terpilih & Threshold Tuning:** **Random Forest** (`best_threshold = 0,60`) dipilih karena paling unggul dan stabil di *time-based test set* (**4,2×** lebih baik dari baseline acak `0,1000`). Pada `threshold = 0,60`, model hanya menandai **149 pesanan (3,58%)** dengan **Precision `71,14%`**, **Recall `25,48%`**, dan **F1 (`Batal`) `0,3752`** (eksperimen tambahan dengan `TargetEncoder` & `RandomizedSearchCV` tidak mengalahkan stabilitas Baseline OneHot).
+- **Top 5 Fitur Penggerak Risiko (SHAP):** `opsi_pengiriman_Hemat Kargo`, `opsi_pengiriman_Hemat Kargo-SPX Hemat`, `estimasi_ongkir`, `opsi_pengiriman_Reguler (Cashless)-SPX Standard`, dan `metode_pembayaran_Saldo ShopeePay`.
+- **Artifact Model:** Tersimpan di `models/cancellation_model.joblib`.
+
+---
+
 ## Struktur Repositori
 
 ```text
@@ -136,7 +156,7 @@ Output yang dihasilkan: `data/processed/orders_features.csv` (**20.848 baris × 
 | **Hari 1** | Setup, Data Audit & Feature Engineering | `01_eda_business_insights.ipynb`, `src/build_features.py`, `orders_features.csv` | Selesai |
 | **Hari 2** | EDA Mendalam & Business Insights | `01_eda_business_insights.ipynb` (6 insight utama, GMV & *revenue lost*) | Selesai |
 | **Hari 3** | Segmentasi Wilayah Pengiriman (K-Means) | `02_regional_segmentation.ipynb`, `region_segments.csv`, `region_scaler_kmeans.joblib` | Selesai |
-| **Hari 4** | Pemodelan Prediksi Pembatalan + SHAP | `03_cancellation_modeling_shap.ipynb`, `cancellation_model.joblib` | Berikutnya |
-| **Hari 5** | Business Rules, ROI Simulator & Testing | `src/business_rules.py`, `src/predict_pipeline.py`, `tests/test_pipeline.py` | Terjadwal |
+| **Hari 4** | Pemodelan Prediksi Pembatalan + SHAP | `03_cancellation_modeling_shap.ipynb`, `cancellation_model.joblib` | Selesai |
+| **Hari 5** | Business Rules, ROI Simulator & Testing | `src/business_rules.py`, `src/predict_pipeline.py`, `tests/test_pipeline.py` | Berikutnya |
 | **Hari 6** | Dashboard Interaktif Streamlit (4 Tab) | `app/dashboard.py` | Terjadwal |
 | **Hari 7** | Deployment & Finalisasi Studi Kasus | Live URL, tangkapan layar dashboard, dokumentasi akhir | Terjadwal |
