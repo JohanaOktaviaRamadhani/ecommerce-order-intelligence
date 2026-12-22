@@ -2,7 +2,7 @@
 
 Sistem analitik dan *machine learning* *end-to-end* untuk memahami pola pembatalan pesanan, memetakan profil risiko wilayah pengiriman, memprediksi risiko pembatalan secara *explainable* (**SHAP**), dan mensimulasikan dampak **Net ROI** dari intervensi bisnis (subsidi ongkir terarah & konfirmasi CS prioritas).
 
-> **Status Proyek:** Tahap 2/7 selesai (*Data Audit, Feature Engineering Pipeline & EDA Business Insights*).  
+> **Status Proyek:** Tahap 3/7 selesai (*Data Audit, Feature Engineering, EDA & Regional Segmentation*).  
 > **Tech Stack:** Python 3.10 · Pandas · NumPy · Scikit-learn · LightGBM · XGBoost · SHAP · Plotly · Streamlit · Pytest
 
 ---
@@ -64,6 +64,22 @@ flowchart LR
 
 ---
 
+## Segmentasi Wilayah Pengiriman (K-Means, `K = 4`)
+
+Pemodelan klaster dilakukan di `notebooks/02_regional_segmentation.ipynb` menggunakan `RobustScaler` pada 5 fitur (`total_pesanan`, `rasio_batal`, `median_nilai_pesanan`, `median_estimasi_ongkir`, `rata_rasio_subsidi`) terhadap **159 kota/kabupaten** dengan minimal 20 pesanan final (mencakup **90,99%** pesanan final; *Silhouette Score* = **0,4371**), sedangkan **265 kota** lainnya masuk kategori `Volume Rendah / Unclustered`:
+
+| `segmen_wilayah` | Jumlah Kota | Karakteristik Median & Kisaran Ongkir | Fokus Strategi |
+|---|---:|---|---|
+| **Volume Raksasa & Aman** | **3** | 1.135 pesanan, batal **11,0%**, ongkir **Rp8.000–Rp9.500** (median Rp8.500) | Pertahankan efisiensi operasional & kecepatan kirim; tidak perlu tambahan subsidi. |
+| **Tumbuh & Aman** | **11** | 623 pesanan, batal **11,8%**, ongkir **Rp8.000–Rp10.500** (median Rp10.000) | Jaga kuota gratis ongkir standar (76,5%) & dorong *repeat order* / *bundling*. |
+| **Sensitif Subsidi** | **106** | 48 pesanan, batal **12,6%**, ongkir **Rp7.500–Rp37.500** (median Rp16.000), subsidi **74,6%** | Pertahankan subsidi ongkir terarah dengan syarat minimum belanja. |
+| **Risiko Batal & Ongkir Tinggi** | **39** | 27 pesanan, batal **23,1%**, ongkir **Rp16.000–Rp38.000** (median Rp33.500) | Konfirmasi CS prioritas, dorong pembayaran non-COD / instan, & subsidi bersyarat berbasis skor ML. |
+| **Volume Rendah / Unclustered** | **265** | `< 20` pesanan final, ongkir **Rp6.750–Rp522.350** (median Rp35.500) | Hindari subsidi merata; gunakan intervensi berbasis skor risiko per pesanan. |
+
+Output tersimpan di `data/processed/region_segments.csv` (**424 baris × 12 kolom**) dan `models/region_scaler_kmeans.joblib`.
+
+---
+
 ## Struktur Repositori
 
 ```text
@@ -119,8 +135,8 @@ Output yang dihasilkan: `data/processed/orders_features.csv` (**20.848 baris × 
 |---|---|---|---|
 | **Hari 1** | Setup, Data Audit & Feature Engineering | `01_eda_business_insights.ipynb`, `src/build_features.py`, `orders_features.csv` | Selesai |
 | **Hari 2** | EDA Mendalam & Business Insights | `01_eda_business_insights.ipynb` (6 insight utama, GMV & *revenue lost*) | Selesai |
-| **Hari 3** | Segmentasi Wilayah Pengiriman (K-Means) | `02_regional_segmentation.ipynb`, `region_segments.csv` | Berikutnya |
-| **Hari 4** | Pemodelan Prediksi Pembatalan + SHAP | `03_cancellation_modeling_shap.ipynb`, `cancellation_model.joblib` | Terjadwal |
+| **Hari 3** | Segmentasi Wilayah Pengiriman (K-Means) | `02_regional_segmentation.ipynb`, `region_segments.csv`, `region_scaler_kmeans.joblib` | Selesai |
+| **Hari 4** | Pemodelan Prediksi Pembatalan + SHAP | `03_cancellation_modeling_shap.ipynb`, `cancellation_model.joblib` | Berikutnya |
 | **Hari 5** | Business Rules, ROI Simulator & Testing | `src/business_rules.py`, `src/predict_pipeline.py`, `tests/test_pipeline.py` | Terjadwal |
 | **Hari 6** | Dashboard Interaktif Streamlit (4 Tab) | `app/dashboard.py` | Terjadwal |
 | **Hari 7** | Deployment & Finalisasi Studi Kasus | Live URL, tangkapan layar dashboard, dokumentasi akhir | Terjadwal |

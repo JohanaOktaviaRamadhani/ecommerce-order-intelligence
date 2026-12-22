@@ -69,11 +69,11 @@ ecommerce-order-intelligence/
 
 ### Hari 3 — Modul 1: Segmentasi Wilayah Pengiriman (5 Jam)
 **Target:** `notebooks/02_regional_segmentation.ipynb` & `data/processed/region_segments.csv` siap dipakai.
-- [ ] **(Jam 1)** Agregasi data per kota/provinsi (`total_pesanan`, `rasio_batal`, `median_nilai_pesanan`, `median_estimasi_ongkir`, `rata_rasio_subsidi`).
-- [ ] **(Jam 2)** Tangani distribusi miring/outlier menggunakan `RobustScaler` atau `StandardScaler`.
-- [ ] **(Jam 3)** Jalankan K-Means clustering dan evaluasi jumlah klaster optimal dengan *Elbow Method* & *Silhouette Score*.
-- [ ] **(Jam 4)** Beri nama label bisnis yang jelas untuk tiap klaster (misal: *High Growth & Safe*, *Subsidy-Sensitive*, *High Cancel Risk*, *Low Volume*).
-- [ ] **(Jam 5)** Visualisasikan profil klaster, tulis rekomendasi promo/ongkir per segmen, lalu ekspor `region_segments.csv`.
+- [x] **(Jam 1)** Agregasi data per kota/provinsi (`total_pesanan`, `rasio_batal`, `median_nilai_pesanan`, `median_estimasi_ongkir`, `rata_rasio_subsidi`).
+- [x] **(Jam 2)** Tangani distribusi miring/outlier menggunakan `RobustScaler` atau `StandardScaler`.
+- [x] **(Jam 3)** Jalankan K-Means clustering dan evaluasi jumlah klaster optimal dengan *Elbow Method* & *Silhouette Score*.
+- [x] **(Jam 4)** Beri nama label bisnis yang jelas untuk tiap klaster (`Volume Raksasa & Aman`, `Tumbuh & Aman`, `Sensitif Subsidi`, `Risiko Batal & Ongkir Tinggi`, `Volume Rendah / Unclustered`).
+- [x] **(Jam 5)** Visualisasikan profil klaster, tulis rekomendasi promo/ongkir per segmen, lalu ekspor `region_segments.csv` & `models/region_scaler_kmeans.joblib`.
 
 ---
 
