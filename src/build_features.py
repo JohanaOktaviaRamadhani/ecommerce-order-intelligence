@@ -55,12 +55,14 @@ MONTH_NAME_TO_NUM = {
 # - total_retur_item (hanya muncul setelah pesanan selesai/diterima)
 # - status_pesanan (sumber langsung variabel target is_batal)
 # - id_pesanan (identifier unik, bukan sinyal prediktif)
+# - file_sumber (metadata nama file sumber, bukan fitur saat inferensi)
 LEAKAGE_AND_ID_COLUMNS = [
     "total_pembayaran",
     "alasan_pembatalan",
     "total_retur_item",
     "status_pesanan",
     "id_pesanan",
+    "file_sumber",
 ]
 
 

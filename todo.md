@@ -36,7 +36,7 @@ ecommerce-order-intelligence/
 └── README.md                       # Dokumentasi case study bisnis untuk GitHub
 ```
 
-*(Catatan: `sql/build_features.sql` dan `data/processed/ecommerce.duckdb` tidak digunakan dalam alur Python/Pandas ini dan dapat diabaikan atau dihapus agar repo tetap ringkas.)*
+*(Catatan: Proyek ini menggunakan pipeline Python/Pandas murni tanpa SQL/DuckDB.)*
 
 ---
 
@@ -69,7 +69,7 @@ ecommerce-order-intelligence/
 
 ### Hari 3 — Modul 1: Segmentasi Wilayah Pengiriman (5 Jam)
 **Target:** `notebooks/02_regional_segmentation.ipynb` & `data/processed/region_segments.csv` siap dipakai.
-- [ ] **(Jam 1)** Agregasi data per kota/provinsi (`total_orders`, `cancel_rate`, `median_order_value`, `median_shipping_fee`, `avg_subsidy_ratio`).
+- [ ] **(Jam 1)** Agregasi data per kota/provinsi (`total_pesanan`, `rasio_batal`, `median_nilai_pesanan`, `median_estimasi_ongkir`, `rata_rasio_subsidi`).
 - [ ] **(Jam 2)** Tangani distribusi miring/outlier menggunakan `RobustScaler` atau `StandardScaler`.
 - [ ] **(Jam 3)** Jalankan K-Means clustering dan evaluasi jumlah klaster optimal dengan *Elbow Method* & *Silhouette Score*.
 - [ ] **(Jam 4)** Beri nama label bisnis yang jelas untuk tiap klaster (misal: *High Growth & Safe*, *Subsidy-Sensitive*, *High Cancel Risk*, *Low Volume*).
