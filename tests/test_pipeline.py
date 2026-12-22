@@ -1,8 +1,11 @@
-"""Automated sanity and edge-case tests for prediction pipeline and business rules."""
+"""Automated sanity and edge-case tests for feature engineering, prediction pipeline, and business rules."""
 
 import math
+import pandas as pd
+
+from src.build_features import LEAKAGE_AND_ID_COLUMNS, build_features, extract_year_month_from_filename
 from src.business_rules import recommend_action, simulate_subsidy_roi
-from src.predict_pipeline import build_input_features, predict_single_order
+from src.predict_pipeline import build_input_features, load_model_artifact, predict_single_order
 
 
 def test_output_validity():
@@ -126,3 +129,67 @@ def test_roi_simulator_and_business_rules():
     action = recommend_action(0.75, "Risiko Batal & Ongkir Tinggi", payment_method="COD (Bayar di Tempat)", estimated_shipping=35000)
     assert action["risk_level"] == "Tinggi"
     assert "Konfirmasi CS Prioritas" in action["action_title"]
+
+
+def test_build_features_and_no_leakage():
+    assert extract_year_month_from_filename("DecemberSales2024.xlsx") == (2024, 12)
+    assert extract_year_month_from_filename("JulySales2025.xlsx") == (2025, 7)
+
+    raw_sample = pd.DataFrame([
+        {
+            "order_id": "ORD_TEST_1",
+            "total_qty": 2,
+            "total_weight_gr": 1000,
+            "total_returned_qty": 0,
+            "Total Diskon": 5000,
+            "product_categories": "Celengan, Keranjang",
+            "num_product_categories": 2,
+            "Status Pesanan": "Selesai",
+            "Alasan Pembatalan": None,
+            "Opsi Pengiriman": "Reguler (Cashless)-SPX Standard",
+            "Metode Pembayaran": "Saldo ShopeePay",
+            "Kota/Kabupaten": "KAB. BOGOR",
+            "Provinsi": "JAWA BARAT",
+            "Ongkos Kirim Dibayar oleh Pembeli": 0,
+            "Estimasi Potongan Biaya Pengiriman": 10000,
+            "Total Pembayaran": 40000,
+            "Perkiraan Ongkos Kirim": 10000,
+            "Waktu Pesanan Dibuat": None,
+            "source_file": "DecemberSales2024.xlsx",
+        }
+    ])
+    feat_df = build_features(raw_sample)
+    assert feat_df.loc[0, "tahun_bulan_pesanan"] == "2024-12"
+    assert feat_df.loc[0, "is_tanggal_kosong"] == 1
+    assert feat_df.loc[0, "split_data"] == "train"
+    assert feat_df.loc[0, "is_ada_diskon"] == 1
+    assert feat_df.loc[0, "is_multi_kategori"] == 1
+    assert feat_df.loc[0, "rata_berat_per_item_gr"] == 500.0
+
+    artifact = load_model_artifact()
+    model_features = set(artifact["numeric_features"] + artifact["categorical_features"])
+    assert model_features.isdisjoint(set(LEAKAGE_AND_ID_COLUMNS))
+    assert len(model_features) == 18
+
+
+def test_roi_budget_cap_and_medium_low_tiers():
+    probs = [0.70, 0.75, 0.80, 0.85, 0.90]
+    res_capped = simulate_subsidy_roi(
+        probs=probs,
+        threshold=0.60,
+        promo_budget=25_000,
+        subsidy_per_order=10_000,
+        save_rate=0.50,
+        median_order_value=30_000,
+    )
+    assert res_capped["flagged_orders"] == 5
+    assert res_capped["targeted_orders"] == 2
+    assert res_capped["total_cost"] == 20_000.0
+
+    med_sensitive = recommend_action(0.50, "Sensitif Subsidi")
+    assert med_sensitive["risk_level"] == "Sedang"
+    assert "Subsidi Terbatas" in med_sensitive["action_title"]
+
+    low_normal = recommend_action(0.20, "Tumbuh & Aman")
+    assert low_normal["risk_level"] == "Rendah"
+    assert low_normal["action_title"] == "Proses Normal"

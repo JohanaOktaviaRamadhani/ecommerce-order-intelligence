@@ -365,15 +365,19 @@ def render_tab_overview(
         dff_final.groupby("metode_pembayaran", as_index=False)
         .agg(total=("id_pesanan", "count"), batal=("is_batal", "sum"))
     )
-    pay_stats["rasio_batal_pct"] = (pay_stats["batal"] / pay_stats["total"] * 100).round(2)
-    pay_eligible = pay_stats[pay_stats["total"] >= 20]
-    risky_pay = (pay_eligible if not pay_eligible.empty else pay_stats).sort_values("rasio_batal_pct", ascending=False).iloc[0]
-
-    st.info(
-        f"**Insight Utama (Data Terfilter):** Puncak rasio pembatalan terjadi pada bulan **{peak_month_row['tahun_bulan_pesanan']}** "
-        f"(**{peak_month_row['rasio_batal_pct']:.1f}%**). Metode pembayaran paling rawan batal adalah **{risky_pay['metode_pembayaran']}** "
-        f"(**{risky_pay['rasio_batal_pct']:.1f}%** dari {int(risky_pay['total']):,} pesanan), dengan estimasi omzet hilang mencapai **{fmt_rp(rev_lost)}**."
-    )
+    if not pay_stats.empty:
+        pay_stats["rasio_batal_pct"] = (pay_stats["batal"] / pay_stats["total"] * 100).round(2)
+        pay_eligible = pay_stats[pay_stats["total"] >= 20]
+        risky_pay = (pay_eligible if not pay_eligible.empty else pay_stats).sort_values("rasio_batal_pct", ascending=False).iloc[0]
+        st.info(
+            f"**Insight Utama (Data Terfilter):** Puncak rasio pembatalan terjadi pada bulan **{peak_month_row['tahun_bulan_pesanan']}** "
+            f"(**{peak_month_row['rasio_batal_pct']:.1f}%**). Metode pembayaran paling rawan batal adalah **{risky_pay['metode_pembayaran']}** "
+            f"(**{risky_pay['rasio_batal_pct']:.1f}%** dari {int(risky_pay['total']):,} pesanan), dengan estimasi omzet hilang mencapai **{fmt_rp(rev_lost)}**."
+        )
+    else:
+        st.info(
+            f"**Insight Utama (Data Terfilter):** Terdapat **{n_total:,} pesanan** pada filter ini, namun belum ada yang berstatus akhir (`Selesai` atau `Batal`)."
+        )
 
     # Row 1: Monthly Trend (Full Width Dual-Axis)
     fig_trend = make_subplots(specs=[[{"secondary_y": True}]])
@@ -412,31 +416,34 @@ def render_tab_overview(
     )
     fig_trend.update_yaxes(title_text="Jumlah Pesanan", secondary_y=False, showgrid=True, gridcolor="#F1F5F9")
     fig_trend.update_yaxes(title_text="Rasio Batal (%)", secondary_y=True, showgrid=False)
-    st.plotly_chart(fig_trend, use_container_width=True)
+    st.plotly_chart(fig_trend, width="stretch")
     st.caption("Batang oranye (`2024-12` & `2025-07`) menandakan bulan yang diekstrak dari nama file karena jam transaksi kosong di data asli.")
 
     # Row 2: Payment Method & Top Cancellation Reasons
     col_pay, col_reason = st.columns(2)
     with col_pay:
-        pay_plot = pay_stats[pay_stats["total"] >= 10].sort_values("rasio_batal_pct")
-        if pay_plot.empty:
-            pay_plot = pay_stats.sort_values("rasio_batal_pct")
-        fig_pay = px.bar(
-            pay_plot,
-            x="rasio_batal_pct",
-            y="metode_pembayaran",
-            orientation="h",
-            text=pay_plot["rasio_batal_pct"].apply(lambda v: f"{v:.1f}%"),
-            color="rasio_batal_pct",
-            color_continuous_scale=["#10B981", "#F59E0B", "#EF4444"],
-            title="Rasio Pembatalan per Metode Pembayaran (Min. 10 Pesanan)",
-            labels={"rasio_batal_pct": "Rasio Batal (%)", "metode_pembayaran": "Metode Pembayaran"},
-            template="plotly_white",
-        )
-        fig_pay.update_layout(coloraxis_showscale=False, yaxis_title="", xaxis_range=[0, max(pay_plot["rasio_batal_pct"].max() * 1.18, 10)])
-        fig_pay.update_traces(textposition="outside", hovertemplate="%{y}<br>Rasio Batal: %{x:.2f}%<extra></extra>")
-        st.plotly_chart(fig_pay, use_container_width=True)
-        st.caption("Metode dengan tingkat batal tinggi umumnya disebabkan tagihan tidak dilunasi sebelum batas waktu.")
+        if pay_stats.empty:
+            st.info("Belum ada pesanan berstatus akhir untuk menghitung rasio batal per metode pembayaran.")
+        else:
+            pay_plot = pay_stats[pay_stats["total"] >= 10].sort_values("rasio_batal_pct")
+            if pay_plot.empty:
+                pay_plot = pay_stats.sort_values("rasio_batal_pct")
+            fig_pay = px.bar(
+                pay_plot,
+                x="rasio_batal_pct",
+                y="metode_pembayaran",
+                orientation="h",
+                text=pay_plot["rasio_batal_pct"].apply(lambda v: f"{v:.1f}%"),
+                color="rasio_batal_pct",
+                color_continuous_scale=["#10B981", "#F59E0B", "#EF4444"],
+                title="Rasio Pembatalan per Metode Pembayaran (Min. 10 Pesanan)",
+                labels={"rasio_batal_pct": "Rasio Batal (%)", "metode_pembayaran": "Metode Pembayaran"},
+                template="plotly_white",
+            )
+            fig_pay.update_layout(coloraxis_showscale=False, yaxis_title="", xaxis_range=[0, max(pay_plot["rasio_batal_pct"].max() * 1.18, 10)])
+            fig_pay.update_traces(textposition="outside", hovertemplate="%{y}<br>Rasio Batal: %{x:.2f}%<extra></extra>")
+            st.plotly_chart(fig_pay, width="stretch")
+            st.caption("Metode dengan tingkat batal tinggi umumnya disebabkan tagihan tidak dilunasi sebelum batas waktu.")
 
     with col_reason:
         batal_only = dff[dff["status_pesanan"] == "Batal"]
@@ -467,11 +474,12 @@ def render_tab_overview(
             )
             fig_reason.update_layout(yaxis_title="", xaxis_range=[0, reason_df["jumlah"].max() * 1.2])
             fig_reason.update_traces(textposition="outside", hovertemplate="%{y}<br>Jumlah: %{x:,}<extra></extra>")
-            st.plotly_chart(fig_reason, use_container_width=True)
+            st.plotly_chart(fig_reason, width="stretch")
             st.caption("Mayoritas pembatalan dipicu pembeli yang berubah pikiran atau ingin mengubah isi pesanan.")
 
     # Row 3: Regional Segments Bar + Scatter Plot
     st.markdown("---")
+    st.caption("Catatan: Grafik **Peta Segmen Wilayah** dan **12 Faktor Pengaruh** di bawah menampilkan ringkasan keseluruhan sistem (bersifat global, tidak mengikuti filter sidebar).")
     col_seg_bar, col_seg_scat = st.columns(2)
     with col_seg_bar:
         seg_counts = (
@@ -495,7 +503,7 @@ def render_tab_overview(
         )
         fig_seg.update_layout(showlegend=False, yaxis_title="", xaxis_range=[0, seg_counts["jumlah_kota"].max() * 1.15])
         fig_seg.update_traces(textposition="outside")
-        st.plotly_chart(fig_seg, use_container_width=True)
+        st.plotly_chart(fig_seg, width="stretch")
         st.caption("Daerah dengan kurang dari 20 pesanan dipisahkan ke kelompok 'Volume Rendah' agar angkanya tidak mengacaukan pola kota besar.")
 
     with col_seg_scat:
@@ -515,7 +523,7 @@ def render_tab_overview(
             template="plotly_white",
         )
         fig_scat.update_layout(legend=dict(orientation="h", y=-0.22))
-        st.plotly_chart(fig_scat, use_container_width=True)
+        st.plotly_chart(fig_scat, width="stretch")
         st.caption("Arahkan kursor ke titik untuk melihat nama kota; titik merah di kiri atas adalah daerah rawan batal.")
 
     # Row 4: Global SHAP Importance
@@ -533,7 +541,7 @@ def render_tab_overview(
     )
     fig_shap.update_layout(yaxis_title="", xaxis_range=[0, shap_df["mean_abs_shap"].max() * 1.15], height=420)
     fig_shap.update_traces(textposition="outside")
-    st.plotly_chart(fig_shap, use_container_width=True)
+    st.plotly_chart(fig_shap, width="stretch")
     st.caption("Semakin panjang batang ke kanan, semakin besar pengaruh faktor tersebut dalam menentukan apakah pesanan berisiko batal atau aman.")
 
 
@@ -586,7 +594,7 @@ def render_tab_checker(df_orders: pd.DataFrame) -> None:
     st.markdown("**Coba Cepat dengan Contoh Kasus (atau isi manual di bawah):**")
     p1, p2, p3, p4 = st.columns([1, 1, 1, 0.7])
     with p1:
-        if st.button("Contoh Aman (Jakarta, Reguler)", use_container_width=True):
+        if st.button("Contoh Aman (Jakarta, Reguler)", width="stretch"):
             _apply_preset({
                 "chk_city": "KOTA JAKARTA SELATAN" if "KOTA JAKARTA SELATAN" in cities else cities[0],
                 "chk_custom_city": "",
@@ -605,7 +613,7 @@ def render_tab_checker(df_orders: pd.DataFrame) -> None:
                 "chk_jam": 11,
             })
     with p2:
-        if st.button("Contoh Sedang (Sensitif Subsidi)", use_container_width=True):
+        if st.button("Contoh Sedang (Sensitif Subsidi)", width="stretch"):
             _apply_preset({
                 "chk_city": "KOTA SEMARANG" if "KOTA SEMARANG" in cities else cities[0],
                 "chk_custom_city": "",
@@ -624,7 +632,7 @@ def render_tab_checker(df_orders: pd.DataFrame) -> None:
                 "chk_jam": 19,
             })
     with p3:
-        if st.button("Contoh Berisiko Tinggi (Hemat Kargo, Ongkir Tinggi)", use_container_width=True):
+        if st.button("Contoh Berisiko Tinggi (Hemat Kargo, Ongkir Tinggi)", width="stretch"):
             _apply_preset({
                 "chk_city": "KOTA BALIKPAPAN" if "KOTA BALIKPAPAN" in cities else cities[0],
                 "chk_custom_city": "",
@@ -643,7 +651,7 @@ def render_tab_checker(df_orders: pd.DataFrame) -> None:
                 "chk_jam": 22,
             })
     with p4:
-        if st.button("Kosongkan Form", use_container_width=True):
+        if st.button("Kosongkan Form", width="stretch"):
             _apply_preset(empty_defaults)
 
     hari_map = {"Senin": 0, "Selasa": 1, "Rabu": 2, "Kamis": 3, "Jumat": 4, "Sabtu": 5, "Minggu": 6}
@@ -720,7 +728,7 @@ def render_tab_checker(df_orders: pd.DataFrame) -> None:
         submitted = st.button(
             "Prediksi Risiko Pembatalan",
             type="primary",
-            use_container_width=True,
+            width="stretch",
             disabled=bool(missing_fields),
         )
 
@@ -780,7 +788,7 @@ def render_tab_checker(df_orders: pd.DataFrame) -> None:
                 )
             )
             fig_gauge.update_layout(height=280, margin=dict(l=20, r=20, t=50, b=10))
-            st.plotly_chart(fig_gauge, use_container_width=True)
+            st.plotly_chart(fig_gauge, width="stretch")
 
         with col_card:
             badge_cls = "risk-badge-high" if rec["risk_level"] == "Tinggi" else ("risk-badge-med" if rec["risk_level"] == "Sedang" else "risk-badge-low")
@@ -813,7 +821,7 @@ def render_tab_checker(df_orders: pd.DataFrame) -> None:
             template="plotly_white",
         )
         fig_local.update_layout(yaxis_title="", legend=dict(orientation="h", y=1.12))
-        st.plotly_chart(fig_local, use_container_width=True)
+        st.plotly_chart(fig_local, width="stretch")
         st.info(
             f"**Kesimpulan Singkat:** Faktor paling dominan pada pesanan ini adalah **{top_driver['label']}** "
             f"(arah: **{top_driver['direction'].lower()}**)."
@@ -837,10 +845,10 @@ def render_tab_roi() -> None:
         st.markdown("**Pilih Mode Target Cepat:**")
         b1, b2 = st.columns(2)
         with b1:
-            if st.button("Mode Hemat (0,60)", use_container_width=True, help="Fokus hanya pada pesanan yang sangat rawan batal agar budget tetap irit."):
+            if st.button("Mode Hemat (0,60)", width="stretch", help="Fokus hanya pada pesanan yang sangat rawan batal agar budget tetap irit."):
                 st.session_state["roi_threshold"] = 0.60
         with b2:
-            if st.button("Mode Luas (0,45)", use_container_width=True, help="Jangkau lebih banyak pesanan yang mulai terlihat ragu-ragu dengan pengingat/subsidi kecil."):
+            if st.button("Mode Luas (0,45)", width="stretch", help="Jangkau lebih banyak pesanan yang mulai terlihat ragu-ragu dengan pengingat/subsidi kecil."):
                 st.session_state["roi_threshold"] = 0.45
 
         threshold = st.slider(
@@ -889,7 +897,7 @@ def render_tab_roi() -> None:
         )
         fig_roi.update_layout(showlegend=False, xaxis_title="", yaxis_range=[0, max(comp_df["Nilai (Rp)"].max() * 1.22, 1000)])
         fig_roi.update_traces(textposition="outside")
-        st.plotly_chart(fig_roi, use_container_width=True)
+        st.plotly_chart(fig_roi, width="stretch")
 
         # Chart 2: Threshold Sensitivity Curve
         sens_rows = []
@@ -939,7 +947,7 @@ def render_tab_roi() -> None:
             legend=dict(orientation="h", y=1.12),
             height=340,
         )
-        st.plotly_chart(fig_sens, use_container_width=True)
+        st.plotly_chart(fig_sens, width="stretch")
         if sim["net_benefit"] > 0:
             st.success(
                 f"**Insight Simulasi:** Pada batas risiko `{threshold:.2f}` dengan tingkat keberhasilan **{save_rate_pct}%**, "
@@ -980,7 +988,7 @@ def render_tab_model_lab() -> None:
         {"Metode": "HistGradientBoosting", "Skor Latihan": "0,5537 ± 0,0205", "Daya Tangkap (PR-AUC)": 0.3949, "Pemisah Risiko (ROC-AUC)": 0.6835, "Akurasi Umum (0,50)": "82,52%", "Keseimbangan (F1 Macro)": 0.6079},
         {"Metode": "LightGBM", "Skor Latihan": "0,5464 ± 0,0156", "Daya Tangkap (PR-AUC)": 0.3891, "Pemisah Risiko (ROC-AUC)": 0.6868, "Akurasi Umum (0,50)": "84,35%", "Keseimbangan (F1 Macro)": 0.6191},
     ])
-    st.dataframe(benchmark_df, use_container_width=True, hide_index=True)
+    st.dataframe(benchmark_df, width="stretch", hide_index=True)
 
     y_true, y_prob = compute_test_predictions()
     roc_auc = roc_auc_score(y_true, y_prob)
@@ -994,7 +1002,7 @@ def render_tab_model_lab() -> None:
         fig_roc.add_trace(go.Scatter(x=fpr, y=tpr, mode="lines", name=f"Random Forest (AUC={roc_auc:.4f})", line=dict(color=COLOR_INFO, width=2.5)))
         fig_roc.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", name="Tebakan Acak (0.5000)", line=dict(color="gray", dash="dash")))
         fig_roc.update_layout(template="plotly_white", title="Kurva ROC (Data Uji Masa Depan)", xaxis_title="Tingkat Alarm Palsu", yaxis_title="Cakupan Batal Tertangkap (Recall)")
-        st.plotly_chart(fig_roc, use_container_width=True)
+        st.plotly_chart(fig_roc, width="stretch")
 
     with col_pr:
         prec, rec, _ = precision_recall_curve(y_true, y_prob)
@@ -1002,7 +1010,7 @@ def render_tab_model_lab() -> None:
         fig_pr.add_trace(go.Scatter(x=rec, y=prec, mode="lines", name=f"Random Forest (PR-AUC={pr_auc:.4f})", line=dict(color=COLOR_SAFE, width=2.5)))
         fig_pr.add_trace(go.Scatter(x=[0, 1], y=[baseline_pr, baseline_pr], mode="lines", name=f"Tebakan Acak ({baseline_pr:.4f})", line=dict(color="gray", dash="dash")))
         fig_pr.update_layout(template="plotly_white", title="Kurva Precision-Recall (Data Uji Masa Depan)", xaxis_title="Cakupan Batal Tertangkap (Recall)", yaxis_title="Ketepatan Tebakan (Precision)")
-        st.plotly_chart(fig_pr, use_container_width=True)
+        st.plotly_chart(fig_pr, width="stretch")
 
     st.markdown("---")
     dyn_th = st.slider("Geser Batas Risiko untuk Melihat Dampaknya ke Tim CS", min_value=0.15, max_value=0.75, value=float(HIGH_RISK_THRESHOLD), step=0.05)
@@ -1025,7 +1033,7 @@ def render_tab_model_lab() -> None:
         template="plotly_white",
     )
     fig_cm.update_layout(coloraxis_showscale=False)
-    st.plotly_chart(fig_cm, use_container_width=True)
+    st.plotly_chart(fig_cm, width="stretch")
 
 
 def main() -> None:

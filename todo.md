@@ -116,6 +116,6 @@ ecommerce-order-intelligence/
   - [x] Diagram arsitektur alur sistem (Python/Pandas → ML + SHAP → Dashboard).
   - [x] Temuan kualitas data (penanganan 2 bulan tanggal kosong & pencegahan *data leakage* `total_pembayaran` + 5 fitur *post-outcome*).
   - [x] Ringkasan hasil evaluasi model (*time-based split*) & dampak simulasi ROI.
-  - [ ] Tangkapan layar (*screenshot*) dashboard di folder `assets/`.
+  - [x] Tangkapan layar (*screenshot*) dashboard di folder `assets/`.
   - [x] Keterbatasan proyek & rencana pengembangan (misal perluasan ke RFM & CLV jika nanti tersedia `customer_id`).
 - [x] **(Jam 5)** Cek `.gitignore` (izinkan 3 artifact deployment, tetap abaikan `data/raw/`), pin `requirements.txt`, lalu siapkan *bullet points* ringkas untuk CV dan LinkedIn.

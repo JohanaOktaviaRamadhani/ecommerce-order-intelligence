@@ -37,14 +37,24 @@ flowchart LR
 
 ## Preview Dashboard (4 Tab Interaktif)
 
-> *Letakkan tangkapan layar dashboard di folder `assets/` dengan nama file di bawah ini setelah menjalankan aplikasi:*
+| Tab | Fokus & Fitur Utama |
+|---|---|
+| **1. Ringkasan Eksekutif** | KPI utama, insight dinamis, tren 24 bulan, peta risiko wilayah, dan Top 12 faktor SHAP |
+| **2. Cek Risiko Pesanan** | Form validasi *real-time*, 3 preset kasus, Gauge Speedometer, dan Top 5 alasan SHAP lokal |
+| **3. Simulasi Budget & ROI** | Mode Hemat (`0,60`) vs Luas (`0,45`), kartu *Net Benefit*, dan kurva sensitivitas *threshold* |
+| **4. Uji Akurasi Sistem** | Benchmark 5 algoritma, kurva ROC/PR, dan *Confusion Matrix* dinamis |
 
-| Tab | Fokus & Fitur Utama | Screenshot |
-|---|---|---|
-| **1. Ringkasan Eksekutif** | KPI utama, insight dinamis, tren 24 bulan, peta risiko wilayah, dan Top 12 faktor SHAP | `assets/01_executive_overview.png` |
-| **2. Cek Risiko Pesanan** | Form validasi *real-time*, 3 preset kasus, Gauge Speedometer, dan Top 5 alasan SHAP lokal | `assets/02_order_risk_checker.png` |
-| **3. Simulasi Budget & ROI** | Mode Hemat (`0,60`) vs Luas (`0,45`), kartu *Net Benefit*, dan kurva sensitivitas *threshold* | `assets/03_roi_simulator.png` |
-| **4. Uji Akurasi Sistem** | Benchmark 5 algoritma, kurva ROC/PR, dan *Confusion Matrix* dinamis | `assets/04_model_lab.png` |
+### 1. Ringkasan Eksekutif
+![Ringkasan Eksekutif](assets/01_executive_overview.png)
+
+### 2. Cek Risiko Pesanan
+![Cek Risiko Pesanan](assets/02_order_risk_checker.png)
+
+### 3. Simulasi Budget & ROI
+![Simulasi Budget & ROI](assets/03_roi_simulator.png)
+
+### 4. Uji Akurasi Sistem
+![Uji Akurasi Sistem](assets/04_model_lab.png)
 
 ---
 
