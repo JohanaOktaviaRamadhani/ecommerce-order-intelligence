@@ -31,6 +31,7 @@ ecommerce-order-intelligence/
 │   └── dashboard.py                # Aplikasi Streamlit 4 halaman
 ├── assets/                         # Screenshot dashboard & diagram arsitektur untuk README
 ├── .gitignore
+├── .python-version
 ├── requirements.txt
 ├── todo.md                         # File monitoring progres ini
 └── README.md                       # Dokumentasi case study bisnis untuk GitHub

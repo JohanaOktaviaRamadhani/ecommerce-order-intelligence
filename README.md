@@ -45,16 +45,16 @@ flowchart LR
 | **4. Uji Akurasi Sistem** | Benchmark 5 algoritma, kurva ROC/PR, dan *Confusion Matrix* dinamis |
 
 ### 1. Ringkasan Eksekutif
-![Ringkasan Eksekutif](assets/01_executive_overview.png)
+![Ringkasan Eksekutif](assets/tab1.png)
 
 ### 2. Cek Risiko Pesanan
-![Cek Risiko Pesanan](assets/02_order_risk_checker.png)
+![Cek Risiko Pesanan](assets/tab2.png)
 
 ### 3. Simulasi Budget & ROI
-![Simulasi Budget & ROI](assets/03_roi_simulator.png)
+![Simulasi Budget & ROI](assets/tab3.png)
 
 ### 4. Uji Akurasi Sistem
-![Uji Akurasi Sistem](assets/04_model_lab.png)
+![Uji Akurasi Sistem](assets/tab4.png)
 
 ---
 
@@ -102,10 +102,10 @@ flowchart LR
 
 2. **Jalankan *automated tests* (`pytest`):**
    ```powershell
-   pytest -v
+   python -m pytest -v
    ```
 
 3. **Jalankan Dashboard Streamlit:**
    ```powershell
-   streamlit run app/dashboard.py
+   python -m streamlit run app/dashboard.py
    ```
